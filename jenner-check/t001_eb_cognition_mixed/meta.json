@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_eb_cognition_mixed",
+  "source_file": "EWAS/EB_cognition.sas",
+  "source_blob_sha": "496519a3d0c43d4848fccc0a29d331118e5d5b0e",
+  "source_commit": "bf2678faebadcbad9765f3190d609055fa117b41",
+  "notes": "Data preparation of EB_cognition.sas up to SATSA_cog (age centring, splines, T-scores); libname inputs replaced by generated stand-in tables in autoexec.sas; script.sas is the source with the three libname lines commented out and the file cut after SATSA_cog"
+}
