@@ -1,0 +1,92 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* Stand-in for the tab-delimited CpG_followup_mval_70_tverb file the script imports from
+4             P:\ (not part of the repository): 30 twins in 15 pairs, 8 CpG sites, deterministic values. */
+5          data meth_adata;
+6            length twinnr pairid sex smoke age chip 8
+7                   qI70_tverb qI70_tverbse_inv qL70_tverb qL70_tverbse_inv qQ70_tverb qQ70_tverbse_inv 8
+8                   cg17662953 cg00000001 cg00000002 cg00000003 cg00000004 cg00000005 cg00000006 cg11828983
+9                   pairm_cg17662953 pairm_cg00000001 pairm_cg00000002 pairm_cg00000003 pairm_cg00000004
+10                  pairm_cg00000005 pairm_cg00000006 pairm_cg11828983
+11                  depm_cg17662953 depm_cg00000001 depm_cg00000002 depm_cg00000003 depm_cg00000004
+12                  depm_cg00000005 depm_cg00000006 depm_cg11828983 8;
+13           array cg(8) cg17662953 cg00000001 cg00000002 cg00000003 cg00000004 cg00000005 cg00000006 cg11828983;
+14           array pm(8) pairm_cg17662953 pairm_cg00000001 pairm_cg00000002 pairm_cg00000003 pairm_cg00000004
+15                       pairm_cg00000005 pairm_cg00000006 pairm_cg11828983;
+16           array dm(8) depm_cg17662953 depm_cg00000001 depm_cg00000002 depm_cg00000003 depm_cg00000004
+17                       depm_cg00000005 depm_cg00000006 depm_cg11828983;
+18           do pairid=1 to 15;
+19             do k=1 to 2;
+20               twinnr=pairid*10+k;
+21               sex=1+mod(pairid,2);
+22               smoke=1+mod(twinnr,3);
+23               age=68+mod(twinnr,7);
+24               chip=1+mod(pairid,3);
+25               qI70_tverb=50+mod(twinnr*7,13)-6;  qI70_tverbse_inv=2+mod(twinnr,5)/4;
+26               qL70_tverb=-0.5+mod(twinnr*3,9)/10; qL70_tverbse_inv=3+mod(twinnr,4)/4;
+27               qQ70_tverb=-0.02+mod(twinnr*5,7)/100; qQ70_tverbse_inv=4+mod(twinnr,3)/4;
+28               do i=1 to 8;
+29                 cg(i)=-1+mod(twinnr*i*11,17)/8;
+30                 pm(i)=-1+mod(pairid*i*5,13)/6;
+31                 dm(i)=cg(i)-pm(i);
+32               end;
+33               output;
+34             end;
+35           end;
+36           drop k i;
+37         run;
+NOTE: DATA WORK.METH_ADATA
+
+
+NOTE: The data set WORK.METH_ADATA has 30 observations and 36 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+38         /* Modify variables */
+39         data meth_adata2;
+40         	set meth_adata;
+41         	sex_b=sex-1;
+42         	if smoke in(1,2) then smoke_b=0;
+43         	else if smoke=3 then smoke_b=1;
+44         	/* Drop if missing the outcome(s) */
+45         	if qI70_tverb=. and qL70_tverb=. and qQ70_tverb=. then delete;
+46         run;
+NOTE: DATA WORK.METH_ADATA2
+
+
+NOTE: There were 30 observations read from the data set WORK.METH_ADATA.
+NOTE: The data set WORK.METH_ADATA2 has 30 observations and 38 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+47
+48         /* Transpose to just one M-value column to use in the by statement */
+49         data adata_t;
+50         set meth_adata2;
+51         array meth(8) cg17662953--cg11828983;
+52         array p_meth(8) pairm_cg17662953--pairm_cg11828983;
+53         array dp_meth(8) depm_cg17662953--depm_cg11828983;
+54         do i = 1 to dim(meth);
+55             CpG = vname(meth(i));
+56             pairm_CpG = p_meth(i);
+57         	depm_CpG = dp_meth(i);
+58             output;
+59         end;
+60         drop cg17662953--depm_cg11828983;
+61         proc sort data=adata_t;
+NOTE: DATA WORK.ADATA_T
+
+
+NOTE: There were 30 observations read from the data set WORK.METH_ADATA2.
+NOTE: The data set WORK.ADATA_T has 240 observations and 18 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+62         	by CpG twinnr;
+63         run;
+NOTE: PROC SORT data=WORK.ADATA_T
+
+NOTE: There were 100 observations read from the data set WORK.ADATA_T.
+NOTE: The data set WORK.ADATA_T has 100 observations and 18 variables.
+NOTE: PROC SORT statement used.

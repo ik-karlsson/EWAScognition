@@ -1,0 +1,21 @@
+{
+  "_captured_at": "2026-11-29T08:25:54.577195Z",
+  "_captured_run_id": "r_784231d3e6f54e959566fda0bdbaa256",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: The data set RESP.RESP0917 has 40 observations and 3 variables.",
+    "NOTE: The data set RAW_COG.COGFAC_1TO10_10JUL19 has 40 observations and 84 variables.",
+    "NOTE: The data set WORK.RESP0917 has 40 observations and 3 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": [
+      "The variable przygup in the DROP, KEEP, or RENAME list has never been referenced."
+    ]
+  }
+}

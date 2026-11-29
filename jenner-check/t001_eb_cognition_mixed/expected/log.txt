@@ -1,0 +1,216 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* Stand-in for the SATSA input tables the script reads from Z:\ and P:\
+4             (not part of the repository): 40 twins, up to 10 waves, deterministic values. */
+5          libname resp '.';
+NOTE: Library RESP assigned path=..
+6          libname raw_cog '.';
+NOTE: Library RAW_COG assigned path=..
+7          libname eb_cog '.';
+NOTE: Library EB_COG assigned path=..
+8
+9          data resp.resp0917;
+10           do twinnr=1 to 40;
+11             pairid=ceil(twinnr/2);
+12             sex=1+mod(pairid,2);
+13             output;
+14           end;
+15         run;
+NOTE: DATA RESP.RESP0917
+
+
+NOTE: The data set RESP.RESP0917 has 40 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+16
+17         data raw_cog.cogfac_1to10_10jul19;
+18           array thur_z(10) thur_z1-thur_z10;
+19           array dgsp_z(10) dgsp_z1-dgsp_z10;
+20           array tverb(10) tverb1-tverb10;
+21           array tsped(10) tsped1-tsped10;
+22           array tspat(10) tspat1-tspat10;
+23           array tpcom(10) tpcom1-tpcom10;
+24           array dem(10)   dem1-dem10;
+25           array iage(10)  iage1-iage10;
+26           do twinnr=1 to 40;
+27             not50_i1=0; not50_i2=0; not50_i3=0;
+28             u=mod(twinnr*37,17)-8;
+29             do m=1 to 5;
+30               iage(m)=52+mod(twinnr,9)+(m-1)*3.5;
+31               a=iage(m)-65;
+32               v=mod(twinnr*13+m*7,11)-5;
+33               tverb(m)=50+u*0.8-0.25*a-0.012*a*a+v*0.7;
+34               tsped(m)=50+u*0.7-0.40*a-0.015*a*a+mod(twinnr*5+m*3,9)-4;
+35               tspat(m)=50+u*0.6-0.30*a-0.010*a*a+mod(twinnr*3+m*5,7)-3;
+36               tpcom(m)=50+u*0.9-0.30*a-0.010*a*a+mod(twinnr*11+m,5)-2;
+37               thur_z(m)=(u*0.1)-0.02*a+(mod(twinnr*7+m*2,5)-2)*0.15;
+38               dgsp_z(m)=(u*0.08)-0.01*a+(mod(twinnr*9+m,7)-3)*0.12;
+39               dem(m)=0;
+40             end;
+41             do m=6 to 10;
+42               iage(m)=.; tverb(m)=.; tsped(m)=.; tspat(m)=.; tpcom(m)=.;
+43               thur_z(m)=.; dgsp_z(m)=.; dem(m)=.;
+44             end;
+45             output;
+46           end;
+47           drop m u a v;
+48         run;
+NOTE: DATA RAW_COG.COGFAC_1TO10_10JUL19
+
+
+NOTE: The data set RAW_COG.COGFAC_1TO10_10JUL19 has 40 observations and 84 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+49         /***********************************************************************************************
+50         Name: EB_cognition_all_20180320
+51         Purpose: Create empirical bayes (EB) estimates for cognitive domains in SATSA
+52         Study: EWAS of cognition
+53
+54         Created by Ida Karlsson (IK)
+55         Department of Medical Epidemiology and Biostatistics (MEB)
+56         Karolinska Institutet, Stockholm, Sweden
+57
+58            	Created: 	20180320 by Ida Karlsson (IK), based on code by Malin Ericsson
+59         	Updated: 	20191014 by IK - Add IPT10 data. Split memory into Thurstone and digit span.
+60         				20191216 by IK - Convert memory (Thurstone and digit span) to T-scores.
+61
+62           	SAS v9.4
+63
+64         ************************************************************************************************/
+65         /**************************************** 1. LIBNAMES ******************************************/
+66         /***********************************************************************************************/
+67
+68         /* libname resp supplied by autoexec.sas */
+69         /* libname raw_cog supplied by autoexec.sas */
+70         /* libname eb_cog supplied by autoexec.sas */
+71
+72         /***********************************************************************************************/
+73         /********************************** 2. XXXXXXXXXXXXXXXXXXX *************************************/
+74         /***********************************************************************************************/
+75
+76         data resp0917; set resp.resp0917;
+77         keep twinnr sex pairid;
+78         run;
+NOTE: DATA WORK.RESP0917
+
+
+NOTE: There were 40 observations read from the data set RESP.RESP0917.
+NOTE: The data set WORK.RESP0917 has 40 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+79
+80         /* NOTE! Individuals who were under 50 were omitted when calculating the factor scores. Will do
+81            the same for thurstone and digit span */
+82         data SATSA_cog_pre;
+83         	merge raw_cog.cogfac_1to10_10jul19 (in=a)
+84         		  resp0917 (in=b);
+85         	by twinnr;
+86         	if a and b;
+87
+88         	if not50_i1=1 then do;
+89         		thur_z1=.;
+90         		dgsp_z1=.;
+91         	end;
+92         	if not50_i2=1 then do;
+93         		thur_z1=.;
+94         		dgsp_z1=.;
+95         	end;
+96         	if not50_i3=1 then do;
+97         		thur_z1=.;
+98         		dgsp_z1=.;
+99         	end;
+100
+101        	esex=sex-1.5;
+102        	dsex=sex-1;
+103
+104        		ARRAY tmt (m) thur_z1-thur_z10;
+105        		ARRAY tmd (m) dgsp_z1-dgsp_z10;
+106        		ARRAY tv (m) tverb1-tverb10;
+107        		ARRAY tsd (m) tsped1-tsped10;
+108        		ARRAY tsp (m) tspat1-tspat10;
+109        		Array tpc (m) tpcom1-tpcom10;
+110        		ARRAY dm (m) dem1 dem2 dem3 dem4 dem5 dem6 dem7 dem8 dem9 dem10;
+111        		ARRAY ag (m) iage1 iage2 iage3 iage4 iage5 iage6 iage7 iage8 iage9 iage10;
+112        		do m=1 to 10;
+113        		 tmemot_pre= tmt;
+114        		 tmemod_pre= tmd;
+115        		 tverb= tv;
+116        		 tsped= tsd;
+117        		 tspat= tsp;
+118        		 tpcom=tpc;
+119
+120        		 dem=dm;
+121        		 age = ag;
+122
+123
+124
+125        		 /*age variables*/
+126
+127                         cage75 = ag-75;
+128                         cagesq75 = cage75**2;
+129
+130        				 cage70 = ag-70;
+131                         cagesq70 = cage70**2;
+132
+133                         cage65 = ag-65;
+134                         cagesq65 = cage65**2;
+135
+136
+137        		 /*spline*/
+138        		 cageA75 = cage75; if cage75 gt 0 then cageA75=0;
+139         		 cageB75 = cage75; if cage75 lt 0 and cage75 ne . then cageB75=0;
+140
+141        		 cageA70 = cage70; if cage70 gt 0 then cageA70=0;
+142         		 cageB70 = cage70; if cage70 lt 0 and cage70 ne . then cageB70=0;
+143
+144        		 cageA65 = cage65; if cage65 gt 0 then cageA65=0;
+145         		 cageB65 = cage65; if cage65 lt 0 and cage65 ne . then cageB65=0;
+146
+147
+148        		OUTPUT;
+149        		END;
+150
+151        keep twinnr pairid sex esex dsex dem przygup
+152        tmemot_pre tmemod_pre tverb tsped tspat tpcom age
+153        cage75 cagesq75 cage70 cagesq70 cage65 cagesq65 cageA70 cageB70  cageA65 cageB65;
+154        run;
+NOTE: DATA WORK.SATSA_COG_PRE
+
+WARNING: The variable przygup in the DROP, KEEP, or RENAME list has never been referenced.
+NOTE: Missing values were generated as a result of performing an operation on missing values.
+      Each place is given by: (Number of times) at (Line):(Column).
+      200 at 127:29   200 at 128:35   200 at 130:17   200 at 131:35   200 at 133:29   200 at 134:35
+
+NOTE: There were 40 observations read from the data set RAW_COG.COGFAC_1TO10_10JUL19.
+NOTE: There were 40 observations read from the data set WORK.RESP0917.
+NOTE: The data set WORK.SATSA_COG_PRE has 400 observations and 23 variables.
+NOTE: DATA elapsed:
+  wall  0.02 seconds
+  cpu   0.02 seconds
+155
+156        /* Drop those missing across all domains */
+157        /* NOTE! Not including the memory domains since those are less "cleaned" wrt to dementa */
+158        /* Convert Thurstone and digit span to T-scores */
+159        data SATSA_cog;
+160        	set SATSA_cog_pre;
+161        		tmemot=(tmemot_pre*10)+50;
+162        		tmemod=(tmemod_pre*10)+50;
+163        		if tverb =. and tsped =. and tspat =. and tpcom =. then delete;
+164        	drop tmemot_pre tmemod_pre;
+165        run;
+NOTE: DATA WORK.SATSA_COG
+
+NOTE: Missing values were generated as a result of performing an operation on missing values.
+      Each place is given by: (Number of times) at (Line):(Column).
+      50 at 161:21   50 at 161:25   50 at 162:21   50 at 162:25
+
+NOTE: There were 100 observations read from the data set WORK.SATSA_COG_PRE.
+NOTE: The data set WORK.SATSA_COG has 50 observations and 23 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+166        *n=3836;

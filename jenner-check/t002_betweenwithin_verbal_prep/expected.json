@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-11-29T08:25:53.324134Z",
+  "_captured_run_id": "r_21ed2f92f8334241922e937e995eba73",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.METH_ADATA has 30 observations and 36 variables.",
+    "NOTE: The data set WORK.METH_ADATA2 has 30 observations and 38 variables.",
+    "NOTE: The data set WORK.ADATA_T has 240 observations and 18 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

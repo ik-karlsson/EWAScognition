@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_betweenwithin_verbal_prep",
+  "source_file": "Followup_analyses/Cognition_EWAS_BetweenWithin.sas",
+  "source_blob_sha": "227c634c60adbabd5b4a42800daf341dc32ed516",
+  "source_commit": "bf2678faebadcbad9765f3190d609055fa117b41",
+  "notes": "Verbal-ability data preparation steps (variable recode, wide-to-long CpG reshape, sort) of the between-within script; PROC IMPORT replaced by a small generated stand-in table in autoexec.sas; script.sas is verbatim from the source"
+}
